@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payments}
+    username: ${DB_USER:payflow}
+    password: ${DB_PASSWORD:payflow}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+payflow:
+  ledger:
+    base-url: ${LEDGER_URL:http://localhost:8081}
+  risk:
+    max-per-transaction: 200000.00
+    max-daily-amount: 500000.00
+    max-daily-count: 10
+    allowed-currencies: INR,USD
+  assistant:
+    min-score: 0.12
+    bedrock:
+      enabled: ${BEDROCK_ENABLED:false}
+      region: ${AWS_REGION:ap-south-1}
+      model-id: ${BEDROCK_MODEL_ID:anthropic.claude-3-haiku-20240307-v1:0}

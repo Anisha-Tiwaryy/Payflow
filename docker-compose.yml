@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: payflow
+      POSTGRES_DB: payments
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./scripts/init-ledger-db.sql:/docker-entrypoint-initdb.d/init-ledger-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow"]
+      interval: 5s
+      retries: 10
+
+  ledger-service:
+    build: ./ledger-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ledger
+      DB_USER: payflow
+      DB_PASSWORD: payflow
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  payment-service:
+    build: ./payment-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/payments
+      DB_USER: payflow
+      DB_PASSWORD: payflow
+      LEDGER_URL: http://ledger-service:8081
+      BEDROCK_ENABLED: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ledger-service:
+        condition: service_started

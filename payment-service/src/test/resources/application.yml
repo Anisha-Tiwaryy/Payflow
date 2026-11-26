@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:payments;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+payflow:
+  ledger:
+    base-url: http://localhost:65535
+  risk:
+    max-per-transaction: 200000.00
+    max-daily-amount: 500000.00
+    max-daily-count: 10
+    allowed-currencies: INR,USD
+  assistant:
+    min-score: 0.12
+    bedrock:
+      enabled: false
+      region: ap-south-1
+      model-id: test-model
